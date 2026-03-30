@@ -1,0 +1,9 @@
+{
+  "platforms": ["apple", "android"],
+  "apple": {
+    "modules": ["WordsCatcherTranslationModule"]
+  },
+  "android": {
+    "modules": ["expo.modules.wordscatchertranslation.WordsCatcherTranslationModule"]
+  }
+}
