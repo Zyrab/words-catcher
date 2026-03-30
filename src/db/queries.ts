@@ -1,0 +1,144 @@
+import * as SQLite from 'expo-sqlite';
+
+export type Word = {
+  id: number;
+  source_word: string;
+  target_word: string;
+  progress_index: number;
+  status: 'active' | 'mastered';
+  created_at: string;
+};
+
+/**
+ * Inserts a new word into the active learning list.
+ */
+export const insertWord = (db: SQLite.SQLiteDatabase, source: string, target: string) => {
+  return db.withTransactionSync(() => {
+    db.runSync(
+      'INSERT INTO words (source_word, target_word, progress_index, status) VALUES (?, ?, 0, "active")',
+      source,
+      target
+    );
+  });
+};
+
+/**
+ * Gets a paginated list of words currently being learned.
+ */
+export const getLearningWords = (db: SQLite.SQLiteDatabase, limit = 50, offset = 0): Word[] => {
+  return db.getAllSync<Word>(
+    'SELECT * FROM words WHERE status = "active" ORDER BY created_at DESC LIMIT ? OFFSET ?',
+    limit,
+    offset
+  );
+};
+
+/**
+ * Gets a paginated list of mastered words.
+ */
+export const getMasteredWords = (db: SQLite.SQLiteDatabase, limit = 50, offset = 0): Word[] => {
+  return db.getAllSync<Word>(
+    'SELECT * FROM words WHERE status = "mastered" ORDER BY created_at DESC LIMIT ? OFFSET ?',
+    limit,
+    offset
+  );
+};
+
+/**
+ * Updates a word's progress index. If it reaches 100, its status changes to 'mastered'.
+ */
+export const updateWordProgress = (db: SQLite.SQLiteDatabase, id: number, pointsToAdd: number) => {
+  db.withTransactionSync(() => {
+    db.runSync(`
+      UPDATE words 
+      SET 
+        progress_index = MAX(0, progress_index + ?),
+        status = CASE 
+          WHEN progress_index + ? >= 100 THEN 'mastered' 
+          ELSE 'active' 
+        END
+      WHERE id = ?
+    `, pointsToAdd, pointsToAdd, id);
+  });
+};
+
+/**
+ * Edits the translations of an existing word.
+ */
+export const editWord = (db: SQLite.SQLiteDatabase, id: number, source: string, target: string) => {
+  return db.withTransactionSync(() => {
+    db.runSync(
+      'UPDATE words SET source_word = ?, target_word = ? WHERE id = ?',
+      source,
+      target,
+      id
+    );
+  });
+};
+
+/**
+ * Reverts a mastered word back to active and resets its progress.
+ */
+export const resetWordProgress = (db: SQLite.SQLiteDatabase, id: number) => {
+  return db.withTransactionSync(() => {
+    db.runSync('UPDATE words SET progress_index = 0, status = "active" WHERE id = ?', id);
+  });
+};
+
+/**
+ * Deletes a word. (Optional feature, usually only for 'active' words as per rules).
+ */
+export const deleteWord = (db: SQLite.SQLiteDatabase, id: number) => {
+  return db.withTransactionSync(() => {
+    db.runSync('DELETE FROM words WHERE id = ?', id);
+  });
+};
+
+/**
+ * Retrieves quick aggregate stats for the dashboard.
+ */
+export const getDashboardStats = (db: SQLite.SQLiteDatabase) => {
+  const total = db.getFirstSync<{count: number}>('SELECT COUNT(id) as count FROM words') || { count: 0 };
+  const learning = db.getFirstSync<{count: number}>('SELECT COUNT(id) as count FROM words WHERE status = "active"') || { count: 0 };
+  const learned = db.getFirstSync<{count: number}>('SELECT COUNT(id) as count FROM words WHERE status = "mastered"') || { count: 0 };
+  
+  return {
+    total: total.count,
+    learning: learning.count,
+    learned: learned.count
+  };
+};
+
+/**
+ * Gets mixed words for practice sessions to encourage varied learning.
+ * E.g., Grabs 20 words where most are active, maybe a few mastered ones for repetition.
+ */
+export const getPracticeWords = (db: SQLite.SQLiteDatabase, limit = 20): Word[] => {
+  return db.getAllSync<Word>(
+    'SELECT * FROM words WHERE status = "active" ORDER BY RANDOM() LIMIT ?',
+    limit
+  );
+};
+
+// -- Settings Queries --
+
+/**
+ * Upsert a single setting value.
+ */
+export const setSetting = (db: SQLite.SQLiteDatabase, key: string, value: string) => {
+  return db.withTransactionSync(() => {
+    db.runSync('INSERT OR REPLACE INTO settings (key, value) VALUES (?, ?)', key, value);
+  });
+};
+
+/**
+ * Retrieve all settings as a key-value object.
+ */
+export const getSettings = (db: SQLite.SQLiteDatabase): Record<string, string> => {
+  const settingsRows = db.getAllSync<{key: string, value: string}>('SELECT * FROM settings');
+  const result: Record<string, string> = {};
+  for (const row of settingsRows) {
+    result[row.key] = row.value;
+  }
+  return result;
+};
