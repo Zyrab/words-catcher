@@ -89,6 +89,6 @@ const styles = StyleSheet.create({
         flex: 1,
         justifyContent: "flex-end",
         gap: 15,
-        paddingBottom: 20,
+        paddingBottom: 100,
     },
 });
