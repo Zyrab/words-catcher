@@ -2,41 +2,28 @@ import React from "react";
 import { View, StyleSheet, Switch } from "react-native";
 import { useSettings } from "../context/settings-context";
 
-import ScreenContainer from '../components/ui/screen-container';
-import StyledText from '../components/ui/styled-text';
-import RadioButton from '../components/ui/radio-button';
-import Container from '../components/ui/container';
-import Button from '../components/ui/button';
-import Badge from '../components/ui/badge';
-import Divider from '../components/ui/divider';
+import ScreenContainer from "../components/ui/screen-container";
+import StyledText from "../components/ui/styled-text";
+import RadioButton from "../components/ui/radio-button";
+import Container from "../components/ui/container";
+import Button from "../components/ui/button";
+import Badge from "../components/ui/badge";
+import Divider from "../components/ui/divider";
 import Icon from "../components/ui/icon";
 
 export default function SettingsScreen() {
-  const {
-    typography, updateTypography,
-    theme, updateTheme,
-    remindersEnabled, updateReminders,
-    colors
-  } = useSettings();
+  const { typography, updateTypography, theme, updateTheme, remindersEnabled, updateReminders, colors } = useSettings();
 
-  const reminderTimes = ['08:00 AM', '12:30 PM', '06:00 PM'];
+  const reminderTimes = ["08:00 AM", "12:30 PM", "06:00 PM"];
 
   return (
     <ScreenContainer scrollable disablePadding={false}>
-      <View style={styles.header}>
-        <StyledText variant="3xl" >Settings</StyledText>
-        <StyledText variant="md" color="subtext" >
-          Refine your reading and learning experience.
-        </StyledText>
-      </View>
-
-      {/* 1. Typography Card */}
-      <Container items="stretch" >
+      <Container items="stretch">
         <View style={styles.cardHeader}>
           <Icon name="format_size" size={7} color={colors.accent} />
-          <StyledText variant="xl">Typography</StyledText>
+          <StyledText size="xl">Typography</StyledText>
         </View>
-        <StyledText variant="sm" color="subtext" >
+        <StyledText size="sm" color="subtext">
           Choose a scale that feels right for your eyes.
         </StyledText>
         <RadioButton
@@ -51,10 +38,10 @@ export default function SettingsScreen() {
       <Container items="stretch">
         <View style={styles.cardHeader}>
           <Icon name="palette" size={7} color={colors.accent} />
-          <StyledText variant="xl">Visual Style</StyledText>
+          <StyledText size="xl">Visual Style</StyledText>
         </View>
         <RadioButton
-          options={["System", "Dark", "Light"]}
+          options={["System", { label: "Dark", icon: "mode_night" }, { label: "Light", icon: "mode_light" }]}
           value={theme}
           onChange={updateTheme}
           variant="secondary"
@@ -62,11 +49,11 @@ export default function SettingsScreen() {
       </Container>
 
       {/* 3. Daily Reminders Card */}
-      <Container items="stretch" >
+      <Container items="stretch">
         <View style={styles.cardHeaderRow}>
           <View style={styles.cardHeader}>
             <Icon name="notifications_active" size={7} color={colors.success} />
-            <StyledText variant="xl">Daily Reminders</StyledText>
+            <StyledText size="xl">Daily Reminders</StyledText>
           </View>
           <Switch
             value={remindersEnabled}
@@ -75,7 +62,7 @@ export default function SettingsScreen() {
             thumbColor={remindersEnabled ? colors.accent : colors.subtext}
           />
         </View>
-        <StyledText variant="sm" color="subtext" >
+        <StyledText size="sm" color="subtext">
           Stay persistent with your progress
         </StyledText>
 
@@ -96,12 +83,7 @@ export default function SettingsScreen() {
           ))}
 
           <View style={{ opacity: remindersEnabled ? 1 : 0.5 }}>
-            <Button
-              leftIcon="plus"
-              size="sm"
-              variant="secondary"
-              disabled={!remindersEnabled}
-            />
+            <Button leftIcon="plus" size="sm" variant="secondary" disabled={!remindersEnabled} />
           </View>
         </View>
       </Container>
