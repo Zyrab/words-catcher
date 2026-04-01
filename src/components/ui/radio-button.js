@@ -41,7 +41,7 @@ export default function RadioButton({ options, value, onChange, size = "md", var
         const isSelected = value === optionValue;
 
         return (
-          <Pressable key={optionValue} style={styles.buttonWrapper} onPress={() => onChange(optionValue)}>
+          <Pressable key={optionValue} style={styles.buttonWrapper} onPress={() => onChange(optionValue)} hitSlop={{ top: 15, bottom: 15, left: 15, right: 15 }}>
             <View
               style={[
                 {

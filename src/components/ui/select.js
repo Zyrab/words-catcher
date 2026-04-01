@@ -14,7 +14,7 @@ export default function Select({ label, value, options, onSelect }) {
 
   return (
     <>
-      <Pressable onPress={() => setModalVisible(true)}>
+      <Pressable onPress={() => setModalVisible(true)} hitSlop={{ top: 15, bottom: 15, left: 15, right: 15 }}>
         <View pointerEvents="none">
           <Input label={label} value={selectedOption.label} editable={false} />
         </View>
@@ -28,6 +28,7 @@ export default function Select({ label, value, options, onSelect }) {
           <React.Fragment key={opt.value}>
             <Pressable
               style={styles.option}
+              hitSlop={{ top: 10, bottom: 10, left: 10, right: 10 }}
               onPress={() => {
                 onSelect(opt.value);
                 setModalVisible(false);

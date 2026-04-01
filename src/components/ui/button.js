@@ -76,6 +76,7 @@ export default function Button({
     <Pressable
       onPress={onPress}
       disabled={disabled || loading}
+      hitSlop={{ top: 15, bottom: 15, left: 15, right: 15 }}
       style={({ pressed }) => [styles.container, { opacity: pressed ? 0.7 : 1 }, style]}
     >
       {innerContent}
