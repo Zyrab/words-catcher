@@ -1,6 +1,7 @@
 import React, { useState, useEffect, useCallback, memo, useRef } from "react";
 import { View, StyleSheet, Pressable, Animated } from "react-native";
 import { useSettings } from "../../context/settings-context";
+import { useTranslation } from "react-i18next";
 
 import StyledText from "../../components/ui/styled-text";
 import Container from "../../components/ui/container";
@@ -64,6 +65,7 @@ const Card = memo(({ word, side, state, onPress }) => {
 });
 
 export default function MatchPairsGame({ allWords, onMatchFound, onPhaseComplete }) {
+  const { t } = useTranslation();
   const poolRef = useRef([]);
   const recycledRef = useRef([]);
   const matchedCountRef = useRef(0);
@@ -220,8 +222,8 @@ export default function MatchPairsGame({ allWords, onMatchFound, onPhaseComplete
 
   return (
     <View style={styles.container}>
-      <Container items="stretch" backgroundColor="transparent">
-        <StyledText size="md">Match the words</StyledText>
+      <Container items="start" backgroundColor="transparent">
+        <StyledText size="md">{t('match_words_title')}</StyledText>
       </Container>
       <View style={styles.columnsContainer}>
         <View style={styles.column}>

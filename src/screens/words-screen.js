@@ -1,150 +1,146 @@
-import React, { useState, useCallback } from "react";
-import { View, StyleSheet, FlatList, Pressable } from "react-native";
-import { useSQLiteContext } from "expo-sqlite";
-import { useFocusEffect } from "@react-navigation/native";
+import React, { useState } from "react";
+import { View, StyleSheet, FlatList, ActivityIndicator } from "react-native";
+import { useTranslation } from "react-i18next";
 
-import {
-  getLearningWords,
-  getMasteredWords,
-  getDashboardStats,
-  deleteWord,
-  resetWordProgress,
-  editWord,
-} from "../db/queries";
 import { useSettings } from "../context/settings-context";
-import WordDetailsModal from "../components/modals/word-details-modal";
+import { useWords } from "../hooks/use-words";
 
+import WordDetailsModal from "../components/modals/word-details-modal";
+import WordCard from "../components/ui/word-card";
 import ScreenContainer from "../components/ui/screen-container";
 import StyledText from "../components/ui/styled-text";
-import Container from "../components/ui/container";
 import RadioButton from "../components/ui/radio-button";
-import ProgressBar from "../components/ui/progress-bar";
-import Icon from "../components/ui/icon";
 import Button from "../components/ui/button";
+import Badge from "../components/ui/badge";
+import Input from "../components/ui/input";
+import Modal from "../components/ui/modal";
+
+const PAGE_SIZE = 20;
 
 export default function WordsScreen({ navigation }) {
-  const db = useSQLiteContext();
+  const { t } = useTranslation();
   const { colors } = useSettings();
 
-  const [activeTab, setActiveTab] = useState("Learning");
-  const [words, setWords] = useState([]);
-  const [stats, setStats] = useState({ learning: 0, learned: 0 });
+  const {
+    words,
+    stats,
+    activeTab,
+    setActiveTab,
+    searchQuery,
+    setSearchQuery,
+    sortBy,
+    setSortBy,
+    hasMore,
+    handleLoadMore,
+    handleEditWord,
+    handleDeleteWord,
+    handleResetProgress,
+  } = useWords();
 
   const [selectedWord, setSelectedWord] = useState(null);
   const [isModalVisible, setIsModalVisible] = useState(false);
+  const [isSearchModalVisible, setIsSearchModalVisible] = useState(false);
 
-  useFocusEffect(
-    useCallback(() => {
-      const dashboard = getDashboardStats(db);
-      setStats(dashboard);
-      loadWords(activeTab);
-    }, [db, activeTab]),
-  );
-
-  const loadWords = (tab) => {
-    const data = tab === "Learning" ? getLearningWords(db, 30, 0) : getMasteredWords(db, 30, 0);
-    setWords(data);
-  };
-
-  const handleEditWord = (id, source, target) => {
-    editWord(db, id, source, target);
+  const _handleEdit = (id, source, target) => {
+    handleEditWord(id, source, target);
     setIsModalVisible(false);
-    setTimeout(() => loadWords(activeTab), 300);
   };
 
-  const handleDeleteWord = (id) => {
-    deleteWord(db, id);
+  const _handleDelete = (id) => {
+    handleDeleteWord(id);
     setIsModalVisible(false);
-    setTimeout(() => {
-      const dashboard = getDashboardStats(db);
-      setStats(dashboard);
-      loadWords(activeTab);
-    }, 300);
   };
 
-  const handleResetProgress = (id) => {
-    resetWordProgress(db, id);
+  const _handleReset = (id) => {
+    handleResetProgress(id);
     setIsModalVisible(false);
-    setTimeout(() => {
-      const dashboard = getDashboardStats(db);
-      setStats(dashboard);
-      loadWords(activeTab);
-    }, 300);
   };
-
-  const openWordDetails = (word) => {
-    setSelectedWord(word);
-    setIsModalVisible(true);
-  };
-
-  const renderWordCard = ({ item }) => (
-    <Pressable onPress={() => openWordDetails(item)}>
-      <Container
-        padding={0}
-        gap={4}
-        style={[styles.wordCard, { borderLeftColor: activeTab === "Learned" ? colors.success : colors.accent }]}
-      >
-        <View style={styles.cardHeader}>
-          <View style={{ flex: 1, gap: 4 }}>
-            <StyledText size="xl">{item.target_word}</StyledText>
-            <StyledText size="xs" color="subtext">
-              {item.source_word}
-            </StyledText>
-          </View>
-
-          {activeTab === "Learned" && <Icon name="check_circle" size={6} color={colors.success} />}
-        </View>
-
-        {activeTab === "Learning" && <ProgressBar progress={item.progress_index} variant="accent" height={6} />}
-      </Container>
-    </Pressable>
-  );
 
   return (
     <ScreenContainer disablePadding={false}>
-      {/* Header Section */}
+
+      {/* Header Stats */}
       <View style={styles.header}>
-        <Container>
-          <StyledText size="md" color="subtext" style={{ fontWeight: "bold" }}>
-            MASTERY PROGRESS
-          </StyledText>
-          <StyledText size="xl" color="accent">
-            {stats.learned + stats.learning} Words
-          </StyledText>
-          <ProgressBar
-            progress={
-              stats.learned + stats.learning === 0
-                ? 0
-                : Math.round((stats.learned / (stats.learned + stats.learning)) * 100)
-            }
-            variant="success"
-            height={8}
-            showPercent={false}
-          />
-        </Container>
+        <Badge label={t('active_badge', { count: stats.learning })} variant="error" size="lg" />
+        <Badge label={t('total_badge', { count: stats.total })} variant="accent" size="lg" />
+        <Badge label={t('mastered_badge', { count: stats.learned })} variant="success" size="lg" />
       </View>
+
+
 
       <RadioButton
         options={[
-          { icon: "open_book", color: "accent", label: "Learning" },
-          { icon: "task_alt", color: "success", label: "Learned" },
+          { icon: "open_book", color: "accent", label: t('learning_tab'), value: "Learning" },
+          { icon: "task_alt", color: "success", label: t('learned_tab'), value: "Learned" },
         ]}
         value={activeTab}
         onChange={setActiveTab}
         variant="primary"
       />
+      {/* Filters & Search Button */}
+      <View style={styles.filterRow}>
+        <View style={{ flex: 1, marginRight: 10 }}>
+          <RadioButton
+            size="sm"
+            options={[
+              { label: t('sort_newest') || "Newest", value: "newest" },
+              { label: t('sort_az') || "A-Z", value: "alphabetical" },
+              ...(activeTab === "Learning"
+                ? [{ label: t('sort_practice') || "Needs Practice", value: "progress", color: "error" }]
+                : []),
+            ]}
+            value={sortBy}
+            onChange={setSortBy}
+            variant="secondary"
+          />
+        </View>
+        <Button
+          variant={searchQuery ? "primary" : "secondary"}
+          size="sm"
+          leftIcon="search"
+          onPress={() => setIsSearchModalVisible(true)}
+        />
+      </View>
 
-      {/* Word List */}
+      {/* Search Modal */}
+      <Modal visible={isSearchModalVisible} onClose={() => setIsSearchModalVisible(false)}>
+        <View style={{ marginBottom: 20 }}>
+          <StyledText size="xl" style={{ fontWeight: "bold", marginBottom: 15 }}>
+            {t('search_words_placeholder') || "Search words..."}
+          </StyledText>
+          <Input
+            placeholder={t('search_words_placeholder') || "Search words..."}
+            value={searchQuery}
+            onChangeText={setSearchQuery}
+            icon="search"
+            autoFocus
+          />
+          <Button
+            label="Close"
+            variant="primary"
+            size="md"
+            style={{ marginTop: 20 }}
+            onPress={() => setIsSearchModalVisible(false)}
+          />
+        </View>
+      </Modal>
+      {/* Word List with Infinite Scroll */}
       <FlatList
         data={words}
         keyExtractor={(item) => item.id.toString()}
-        renderItem={renderWordCard}
-        ItemSeparatorComponent={() => <View style={{ height: 15 }} />}
+        renderItem={({ item }) => <WordCard item={item} activeTab={activeTab} onPress={() => { setSelectedWord(item); setIsModalVisible(true); }} />}
         contentContainerStyle={styles.listPadding}
+        style={styles.list}
         showsVerticalScrollIndicator={false}
+
+        // Infinite Scroll Props:
+        onEndReached={handleLoadMore}
+        onEndReachedThreshold={0.5} // Triggers when you are halfway through the last items
+        ListFooterComponent={hasMore && words.length > 0 ? <ActivityIndicator color={colors.accent} style={{ margin: 20 }} /> : null}
+
         ListEmptyComponent={
-          <StyledText size="md" color="subtext" style={{ textAlign: "center" }}>
-            No words here yet!
+          <StyledText size="md" color="subtext" style={{ textAlign: "center", marginTop: 40 }}>
+            {searchQuery ? t('no_search_results') : t('no_words')}
           </StyledText>
         }
       />
@@ -157,40 +153,37 @@ export default function WordsScreen({ navigation }) {
         word={selectedWord}
         visible={isModalVisible}
         onClose={() => setIsModalVisible(false)}
-        onEdit={handleEditWord}
-        onDelete={handleDeleteWord}
-        onReset={handleResetProgress}
+        onEdit={_handleEdit}
+        onDelete={_handleDelete}
+        onReset={_handleReset}
       />
     </ScreenContainer>
   );
 }
 
 const styles = StyleSheet.create({
-  masteryBadge: {
-    padding: 15,
+  header: {
+    flexDirection: "row",
+    justifyContent: "space-between",
+    alignItems: "center",
+    width: "100%",
+    paddingHorizontal: 16,
+    marginBottom: 10,
+  },
+  filterRow: {
+    flexDirection: "row",
+    paddingHorizontal: 16,
+    marginBottom: 15,
+    alignItems: "center",
+  },
+  list: {
+    borderTopLeftRadius: 12,
+    borderTopRightRadius: 12,
+    marginTop: 10,
   },
   listPadding: {
     paddingBottom: 100,
   },
-  wordCard: {
-    borderLeftWidth: 5,
-    paddingHorizontal: 8,
-    paddingVertical: 4,
-  },
-  cardHeader: {
-    flexDirection: "row",
-    justifyContent: "space-between",
-    alignItems: "center",
-    paddingHorizontal: 10,
-  },
-  checkCircle: {
-    width: 24,
-    height: 24,
-    borderRadius: 12,
-    justifyContent: "center",
-    alignItems: "center",
-  },
-
   fabWrapper: {
     position: "absolute",
     bottom: 30,

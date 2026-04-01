@@ -23,25 +23,71 @@ export const insertWord = (db: SQLite.SQLiteDatabase, source: string, target: st
 };
 
 /**
- * Gets a paginated list of words currently being learned.
+ * Gets a paginated, filtered, and sorted list of words currently being learned.
  */
-export const getLearningWords = (db: SQLite.SQLiteDatabase, limit = 50, offset = 0): Word[] => {
-  return db.getAllSync<Word>(
-    'SELECT * FROM words WHERE status = "active" ORDER BY created_at DESC LIMIT ? OFFSET ?',
-    limit,
-    offset
-  );
+export const getLearningWords = (
+  db: SQLite.SQLiteDatabase,
+  limit = 50,
+  offset = 0,
+  searchQuery = "",
+  sortBy = "newest" // Options: 'newest', 'progress', 'alphabetical'
+): Word[] => {
+  let query = 'SELECT * FROM words WHERE status = "active"';
+  const params: any[] = [];
+
+  // 1. Handle Search
+  if (searchQuery.trim() !== "") {
+    query += ' AND (source_word LIKE ? OR target_word LIKE ?)';
+    const likeQuery = `%${searchQuery.trim()}%`;
+    params.push(likeQuery, likeQuery);
+  }
+
+  // 2. Handle Sorting
+  if (sortBy === "progress") {
+    query += ' ORDER BY progress_index ASC'; // Lowest progress first (needs practice)
+  } else if (sortBy === "alphabetical") {
+    query += ' ORDER BY source_word ASC'; // A-Z
+  } else {
+    query += ' ORDER BY created_at DESC'; // Newest first (Default)
+  }
+
+  // 3. Handle Pagination
+  query += ' LIMIT ? OFFSET ?';
+  params.push(limit, offset);
+
+  // Spread the params array into the function
+  return db.getAllSync<Word>(query, ...params);
 };
 
 /**
- * Gets a paginated list of mastered words.
+ * Gets a paginated, filtered, and sorted list of mastered words.
  */
-export const getMasteredWords = (db: SQLite.SQLiteDatabase, limit = 50, offset = 0): Word[] => {
-  return db.getAllSync<Word>(
-    'SELECT * FROM words WHERE status = "mastered" ORDER BY created_at DESC LIMIT ? OFFSET ?',
-    limit,
-    offset
-  );
+export const getMasteredWords = (
+  db: SQLite.SQLiteDatabase,
+  limit = 50,
+  offset = 0,
+  searchQuery = "",
+  sortBy = "newest"
+): Word[] => {
+  let query = 'SELECT * FROM words WHERE status = "mastered"';
+  const params: any[] = [];
+
+  if (searchQuery.trim() !== "") {
+    query += ' AND (source_word LIKE ? OR target_word LIKE ?)';
+    const likeQuery = `%${searchQuery.trim()}%`;
+    params.push(likeQuery, likeQuery);
+  }
+
+  if (sortBy === "alphabetical") {
+    query += ' ORDER BY source_word ASC';
+  } else {
+    query += ' ORDER BY created_at DESC';
+  }
+
+  query += ' LIMIT ? OFFSET ?';
+  params.push(limit, offset);
+
+  return db.getAllSync<Word>(query, ...params);
 };
 
 /**

@@ -1,7 +1,8 @@
-import { useState, useEffect } from "react";
-import { View, StyleSheet, ActivityIndicator, Alert, BackHandler } from "react-native";
+import { View, StyleSheet, ActivityIndicator } from "react-native";
+import { useTranslation } from "react-i18next";
 import { useSQLiteContext } from "expo-sqlite";
 import { useSettings } from "../../context/settings-context";
+import { useState, useEffect } from "react";
 
 import { getPracticeWords } from "../../db/queries";
 import ExerciseHeader from "../../components/layout/exercise-header";
@@ -10,8 +11,10 @@ import SelectMeaningGame from "./select-meaning-game";
 import TypingGame from "./typing-game";
 import PerformanceReport from "./performance-report";
 import ScreenContainer from "../../components/ui/screen-container";
+import ConfirmationModal from "../../components/modals/confirmation-modal";
 
 export default function PracticeSession({ navigation }) {
+  const { t } = useTranslation();
   const db = useSQLiteContext();
   const { colors } = useSettings();
 
@@ -19,38 +22,39 @@ export default function PracticeSession({ navigation }) {
   const [words, setWords] = useState([]);
   const [progress, setProgress] = useState(0);
   const [isLoading, setIsLoading] = useState(true);
+
+  const [isExitModalVisible, setIsExitModalVisible] = useState(false);
+  const [pendingAction, setPendingAction] = useState(null);
+
   useEffect(() => {
     const unsubscribe = navigation.addListener("beforeRemove", (e) => {
-      // If the session is over (report phase), just let them leave
-      if (phase === "report") return;
+      // 1. Let them leave if the game hasn't started or is already finished
+      if (isLoading || words.length === 0 || phase === "report") {
+        return;
+      }
 
-      // Prevent default behavior of leaving the screen
+      // 2. Prevent default behavior
       e.preventDefault();
 
-      // Prompt the user
-      Alert.alert("Discard practice?", "Are you sure you want to quit? Your current progress will be lost.", [
-        { text: "Keep Practicing", style: "cancel", onPress: () => {} },
-        {
-          text: "Quit",
-          style: "destructive",
-          // e.data.action is the original navigation action (like goBack)
-          onPress: () => navigation.dispatch(e.data.action),
-        },
-      ]);
+      // 3. Show modal and save the action (e.g., hardware back button, swipe, or header back)
+      setPendingAction(e.data.action);
+      setIsExitModalVisible(true);
     });
 
     return unsubscribe;
-  }, [navigation, phase]); // Re-run when phase changes
+  }, [navigation, phase, isLoading, words.length]); // Updated dependencies
+
   useEffect(() => {
     const fetched = getPracticeWords(db, 20);
     if (fetched.length === 0) {
-      alert("You need to add some words before you can practice!");
+      alert(t('add_words_first_alert'));
+      // Now this goBack() will safely bypass the listener!
       navigation.goBack();
       return;
     }
     setWords(fetched);
     setIsLoading(false);
-  }, [db, navigation]);
+  }, [db]); // Removed navigation from dependencies
 
   const handlePhaseComplete = () => {
     if (phase === "match") {
@@ -65,7 +69,15 @@ export default function PracticeSession({ navigation }) {
   };
 
   const handleQuit = () => {
+    // This will trigger the beforeRemove listener above
     navigation.goBack();
+  };
+
+  const handleConfirmExit = () => {
+    setIsExitModalVisible(false);
+    if (pendingAction) {
+      navigation.dispatch(pendingAction);
+    }
   };
 
   const goals = { match: 20, select: 10, type: 10 };
@@ -109,6 +121,18 @@ export default function PracticeSession({ navigation }) {
         )}
         {phase === "report" && <PerformanceReport sessionWords={words} onFinish={() => navigation.goBack()} />}
       </View>
+
+      <ConfirmationModal
+        visible={isExitModalVisible}
+        onClose={() => setIsExitModalVisible(false)}
+        onConfirm={handleConfirmExit}
+        title={t('discard_practice_title')}
+        message={t('discard_practice_message')}
+        confirmLabel={t('quit_btn')}
+        cancelLabel={t('keep_practicing_btn')}
+        icon="logout"
+        confirmVariant="error"
+      />
     </ScreenContainer>
   );
 }

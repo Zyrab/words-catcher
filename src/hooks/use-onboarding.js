@@ -1,5 +1,6 @@
-import { useState } from 'react';
+import { useState, useEffect } from 'react';
 import * as Localization from 'expo-localization';
+import i18n from '../i18n';
 import { useSQLiteContext } from 'expo-sqlite';
 import { verifyAndDownload } from '../../modules/words-catcher-translation';
 import { setSetting } from '../db/queries';
@@ -23,6 +24,10 @@ export function useOnboarding(navigation) {
     const [learningLang, setLearningLang] = useState("es");
     const [isDownloading, setIsDownloading] = useState(false);
     const [downloadProgress, setDownloadProgress] = useState(0);
+
+    useEffect(() => {
+        i18n.changeLanguage(nativeLang);
+    }, [nativeLang]);
 
     const handleContinue = async () => {
         if (!userName.trim()) return alert("Please enter your name!");

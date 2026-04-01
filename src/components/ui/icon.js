@@ -40,6 +40,7 @@ const icons = {
   plus_circle: require("../../../assets/icons/plus_circle.png"),
   plus: require("../../../assets/icons/plus.png"),
   replay: require("../../../assets/icons/replay.png"),
+  search: require("../../../assets/icons/search.png"),
   settings: require("../../../assets/icons/settings.png"),
   swap_horiz: require("../../../assets/icons/swap_horiz.png"),
   task_alt: require("../../../assets/icons/task_alt.png"),

@@ -1,6 +1,7 @@
 import React, { useState } from "react";
 import { View, TextInput, StyleSheet, Pressable, KeyboardAvoidingView, Platform } from "react-native";
 import { useSettings } from "../../context/settings-context";
+import { useTranslation } from "react-i18next";
 
 import StyledText from "../../components/ui/styled-text";
 import Button from "../../components/ui/button";
@@ -8,6 +9,7 @@ import Icon from "../../components/ui/icon";
 import Container from "../../components/ui/container";
 
 export default function TypingGame({ allWords, onCorrect, onPhaseComplete }) {
+  const { t } = useTranslation();
   const { colors } = useSettings();
   const [currentIndex, setCurrentIndex] = useState(0);
   const [userInput, setUserInput] = useState("");
@@ -71,14 +73,14 @@ export default function TypingGame({ allWords, onCorrect, onPhaseComplete }) {
     <View style={styles.container}>
       <View style={{ flex: 1, gap: 70 }}>
         <Container items="start" padding={20} gap={50} backgroundColor="transparent">
-          <StyledText size="md">Translate</StyledText>
+          <StyledText size="md">{t('translate_title')}</StyledText>
 
           <StyledText size="4xl" align="center" color="accent">{currentWord.source_word}</StyledText>
         </Container>
         <View style={[styles.inputWrapper, { borderBottomColor: inputActiveColor, borderBottomWidth: 2 }]}>
           <TextInput
             style={[styles.input, { color: colors.text }]}
-            placeholder="Type the translation..."
+            placeholder={t('type_translation_placeholder')}
             placeholderTextColor={colors.subtext}
             value={userInput}
             onChangeText={handleTextChange}
@@ -93,13 +95,13 @@ export default function TypingGame({ allWords, onCorrect, onPhaseComplete }) {
 
         {isCorrect === false && (
           <StyledText size="md" color="error" style={{ textAlign: "center", marginTop: 15, fontWeight: "bold" }}>
-            Keep trying!
+            {t('keep_trying_text')}
           </StyledText>
         )}
       </View>
 
       <Button
-        label="Check Answer"
+        label={t('check_answer_btn')}
         variant="primary"
         size="lg"
         rightIcon="arrow_right"

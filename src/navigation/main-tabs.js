@@ -9,17 +9,29 @@ import SettingsScreen from "../screens/settings-screen";
 import Icon from "../components/ui/icon";
 import StyledText from "../components/ui/styled-text";
 import AppHeader from "../components/layout/app-header";
+import { useTranslation } from "react-i18next";
 
 const Tab = createBottomTabNavigator();
 
 export default function MainTabs() {
   const { colors } = useSettings();
   const { vh, width, vw } = useDimensions();
+  const { t } = useTranslation();
+
+  const getTabLabel = (name) => {
+    switch (name) {
+      case "Home": return t('home_tab');
+      case "Words": return t('words_tab');
+      case "Settings": return t('settings_tab');
+      default: return name;
+    }
+  };
+
   return (
     <Tab.Navigator
       initialRouteName="Home"
       screenOptions={({ route }) => ({
-        header: () => <AppHeader title={route.name} />,
+        header: () => <AppHeader title={getTabLabel(route.name)} />,
         animation: "shift",
         tabBarPosition: "bottom",
         // headerShown: false,
@@ -40,8 +52,8 @@ export default function MainTabs() {
             >
               <Icon name={route.name.toLowerCase()} color={inactiveColor} size={6.5} />
 
-              <StyledText size="sm" color={inactiveColor}>
-                {route.name}
+              <StyledText size="xs" color={inactiveColor}>
+                {getTabLabel(route.name)}
               </StyledText>
             </View>
           );

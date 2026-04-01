@@ -14,7 +14,7 @@ export default function ScreenContainer({
 }) {
   const { colors } = useSettings();
   const { vw, vh, height: vh100 } = useDimensions();
-  const padding = disablePadding ? 0 : 5 * vw;
+  const padding = disablePadding ? 0 : 4 * vw;
 
   const [measuredHeight, setMeasuredHeight] = useState(keyboardOffset);
   const content = <View style={[styles.container, { padding, gap: 3 * vh }, style]}>{children}</View>;

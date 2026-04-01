@@ -3,7 +3,7 @@ import { Text } from "react-native";
 import { useSettings } from "../../context/settings-context";
 import { useDimensions } from "../../hooks/use-dimentions";
 
-export default function StyledText({ children, size = "md", style, color = "text", ...props }) {
+export default function StyledText({ children, size = "md", style, align = "left", color = "text", ...props }) {
   const { typography, colors } = useSettings();
   const { scaleIndex } = useDimensions();
 
@@ -37,6 +37,7 @@ export default function StyledText({ children, size = "md", style, color = "text
           fontFamily: "System",
           fontSize: finalSize,
           color: colors[color] || color,
+          textAlign: align,
         },
         style,
       ]}

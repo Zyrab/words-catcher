@@ -5,10 +5,12 @@ import StyledText from "../ui/styled-text";
 import { useNavigation } from "@react-navigation/native";
 import { SafeAreaView } from "react-native-safe-area-context";
 import { useSettings } from "../../context/settings-context";
+import { useTranslation } from "react-i18next";
 
 export default function AppHeader({ title, button = false }) {
   const navigation = useNavigation();
   const { colors } = useSettings();
+  const { t } = useTranslation();
   return (
     <SafeAreaView style={{ backgroundColor: colors.surface }}>
       <Container border="none" radius={0} padding={0} style={styles.containerStyles}>
@@ -19,10 +21,8 @@ export default function AppHeader({ title, button = false }) {
             </Pressable>
           )}
           <Icon name="logo" />
-          <StyledText size="sm">Words</StyledText>
-          <StyledText size="sm" color="accent">
-            Catcher
-          </StyledText>
+          <StyledText size="sm">{t('app_title')}</StyledText>
+          <StyledText size="sm" color="accent">{t('app_title_accent')}</StyledText>
         </View>
         {title && <StyledText size="lg">{title}</StyledText>}
       </Container>

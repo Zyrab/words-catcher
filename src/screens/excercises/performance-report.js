@@ -1,5 +1,6 @@
 import React, { useEffect, useState, useRef } from "react";
 import { View, StyleSheet } from "react-native";
+import { useTranslation } from "react-i18next";
 import { useSQLiteContext } from "expo-sqlite";
 import { updateWordProgress, logDailyActivity } from "../../db/queries";
 import { SafeAreaView } from "react-native-safe-area-context";
@@ -10,6 +11,7 @@ import Container from "../../components/ui/container";
 import Badge from "../../components/ui/badge";
 
 export default function PerformanceReport({ sessionWords, onFinish }) {
+  const { t } = useTranslation();
   const db = useSQLiteContext();
 
   const [masteredWords, setMasteredWords] = useState([]);
@@ -39,14 +41,14 @@ export default function PerformanceReport({ sessionWords, onFinish }) {
     <SafeAreaView style={styles.container}>
       {/* SUCCESS HEADER */}
       <View style={styles.header}>
-        <StyledText size="xl">Session Complete!</StyledText>
-        <StyledText size="md" color="subtext">You practiced {sessionWords.length} words today.</StyledText>
+        <StyledText size="xl">{t('session_complete')}</StyledText>
+        <StyledText size="md" color="subtext">{t('practiced_count_desc', { count: sessionWords.length })}</StyledText>
       </View>
 
       {/* MASTERY SECTION */}
       {masteredWords.length > 0 ? (
         <Container items="stretch">
-          <StyledText size="lg" > New Masteries! </StyledText>
+          <StyledText size="lg" > {t('new_masteries')} </StyledText>
           <View style={styles.masteredWrap}>
             {masteredWords.map((word) => <Badge key={word.id} label={word.target_word} variant="success" />)}
           </View>
@@ -55,13 +57,13 @@ export default function PerformanceReport({ sessionWords, onFinish }) {
       ) : (
         <Container >
           <StyledText size="md" color="subtext" style={{ fontStyle: "italic" }}>
-            Keep going! Your words are getting closer to Mastery.
+            {t('keep_going_mastery')}
           </StyledText>
         </Container>
       )}
 
       <Container items="strech" backgroundColor="transparent" >
-        <StyledText size="lg">Words Practiced</StyledText>
+        <StyledText size="lg">{t('words_practiced_title')}</StyledText>
 
         <View style={styles.masteredWrap}>
           {sessionWords.map((word) => <Badge key={word.id} label={word.target_word} variant="surface" />)}
@@ -69,7 +71,7 @@ export default function PerformanceReport({ sessionWords, onFinish }) {
 
       </Container>
 
-      <Button label="Return Home" variant="primary" onPress={onFinish} />
+      <Button label={t('return_home_btn')} variant="primary" onPress={onFinish} />
     </SafeAreaView>
   );
 }

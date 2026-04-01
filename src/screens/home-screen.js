@@ -35,7 +35,7 @@ export default function HomeScreen({ navigation }) {
             value={timeRange}
             onChange={setTimeRange}
             size="sm"
-            variant="secondary"
+            variant="outline"
             style={styles.toggleBtn}
           />
         </View>

@@ -21,25 +21,24 @@
         "backgroundImage": "./assets/android-icon-background.png",
         "monochromeImage": "./assets/android-icon-monochrome.png"
       },
+      "package": "dev.zyrab.wordscatcher",
       "permissions": [
-        // "android.permission.RECORD_AUDIO",
-        // "android.permission.MODIFY_AUDIO_SETTINGS",
-        // "android.permission.FOREGROUND_SERVICE",
-        // "android.permission.FOREGROUND_SERVICE_MEDIA_PLAYBACK",
-        // "android.permission.RECORD_AUDIO",
-        // "android.permission.MODIFY_AUDIO_SETTINGS",
-        // "android.permission.FOREGROUND_SERVICE",
-        // "android.permission.FOREGROUND_SERVICE_MEDIA_PLAYBACK"
-      ],
-      "package": "dev.zyrab.wordscatcher"
+        "android.permission.RECORD_AUDIO",
+        "android.permission.MODIFY_AUDIO_SETTINGS",
+        "android.permission.FOREGROUND_SERVICE",
+        "android.permission.FOREGROUND_SERVICE_MEDIA_PLAYBACK"
+      ]
     },
-    // "web": {
-    //   "favicon": "./assets/favicon.png"
-    // },
     "plugins": [
       "expo-sqlite",
       "expo-audio",
-      "expo-localization"
-    ]
+      "expo-localization",
+      "@react-native-community/datetimepicker"
+    ],
+    "extra": {
+      "eas": {
+        "projectId": "d21ef1f1-f2e8-4cf6-99e4-3675eb26de46"
+      }
+    }
   }
 }

@@ -1,11 +1,13 @@
 import React, { useState, useEffect } from "react";
 import { View, StyleSheet, Pressable } from "react-native";
 import { useSettings } from "../../context/settings-context";
+import { useTranslation } from "react-i18next";
 
 import StyledText from "../../components/ui/styled-text";
 import Container from "../../components/ui/container";
 
 export default function SelectMeaningGame({ allWords, onCorrect, onPhaseComplete }) {
+  const { t } = useTranslation();
   const { colors } = useSettings();
   const [currentIndex, setCurrentIndex] = useState(0);
   const [options, setOptions] = useState([]);
@@ -60,7 +62,7 @@ export default function SelectMeaningGame({ allWords, onCorrect, onPhaseComplete
   return (
     <View style={styles.container}>
       <Container items="start" padding={20} gap={50} backgroundColor="transparent">
-        <StyledText size="md">Select the correct meaning:</StyledText>
+        <StyledText size="md">{t('select_meaning_title')}</StyledText>
 
         <StyledText align="center" color="accent" size="4xl">{currentWord.source_word}</StyledText>
       </Container>

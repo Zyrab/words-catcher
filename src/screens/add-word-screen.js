@@ -1,10 +1,10 @@
 import React, { useState, useEffect } from "react";
-import { View, StyleSheet, TextInput, Pressable, ActivityIndicator } from "react-native";
+import { View, StyleSheet, ActivityIndicator } from "react-native";
 import { useSQLiteContext } from "expo-sqlite";
 import { getSettings, insertWord } from "../db/queries";
 import { verifyAndDownload, translateText } from "../../modules/words-catcher-translation";
 import { useSettings } from "../context/settings-context";
-
+import { useTranslation } from "react-i18next";
 import ScreenContainer from "../components/ui/screen-container";
 import StyledText from "../components/ui/styled-text";
 import Button from "../components/ui/button";
@@ -14,6 +14,7 @@ import Input from "../components/ui/input";
 export default function AddWordScreen() {
   const db = useSQLiteContext();
   const { colors } = useSettings();
+  const { t } = useTranslation();
 
   // 1. Language States
   const [nativeLang, setNativeLang] = useState("");
@@ -116,14 +117,20 @@ export default function AddWordScreen() {
           {!isTranslatorReady ? (
             <ActivityIndicator color={colors.accent} size="large" />
           ) : (
-            <StyledText size="2xl">{translatedText || ""}</StyledText>
+            <Input
+              value={translatedText}
+              onChangeText={setTranslatedText}
+              placeholder={t("translation_placeholder")}
+              placeholderTextColor={colors.subtext}
+              multiline
+            />
           )}
         </View>
 
         <View style={styles.bottomSection}>
           <View style={styles.saveBtn}>
             <Button
-              label="Save word"
+              label={t("save_word")}
               variant="primary"
               size="md"
               leftIcon="check_circle"

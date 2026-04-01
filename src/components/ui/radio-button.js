@@ -12,8 +12,8 @@ export default function RadioButton({ options, value, onChange, size = "md", var
 
   const variants = {
     primary: { color: colors.primary, backgroundColor: colors.surface, selectedColor: colors.accentFaded, border: "medium" },
-    secondary: { color: colors.secondary, backgroundColor: "transparent", selectedColor: colors.background, border: "small" },
-    outline: { color: colors.outline, backgroundColor: colors.outlineFaded, selectedColor: colors.accentFaded, border: "small" },
+    secondary: { color: colors.secondary, backgroundColor: "transparent", selectedColor: colors.surface, border: "small" },
+    outline: { color: colors.outline, backgroundColor: colors.outlineFaded, selectedColor: colors.background, border: "small" },
     surface: { color: colors.surface, backgroundColor: colors.surfaceFaded, selectedColor: colors.accentFaded, border: "small" },
   };
 
