@@ -1,63 +1,97 @@
 import React from "react";
-import { View, StyleSheet } from "react-native";
+import { View, StyleSheet, TouchableOpacity, Pressable } from "react-native";
 import { useHomeStats } from "../hooks/use-home-stats";
+import { useTranslation } from "react-i18next";
 
 import ScreenContainer from "../components/ui/screen-container";
 import StyledText from "../components/ui/styled-text";
-import ProgressBar from "../components/ui/progress-bar";
 import Button from "../components/ui/button";
 import Container from "../components/ui/container";
 import Icon from "../components/ui/icon";
+import BarChart from "../components/ui/bar-chart";
+import RadioButton from "../components/ui/radio-button";
 
 export default function HomeScreen({ navigation }) {
-  const { userName, stats, progressPercentage } = useHomeStats();
+  const {
+    stats,
+    timeRange, setTimeRange,
+    metric, setMetric,
+    chartData, periodPracticed, periodMastered
+  } = useHomeStats();
+  const { t } = useTranslation();
 
   return (
-    <ScreenContainer scrollable disablePadding={false}>
-      <StyledText size="2xl">Hello, {userName || "Learner"}! 👋</StyledText>
-
-      <Container padding={30}>
-        <Icon name="logo" size={10} />
-        <StyledText size="lg" style={{ textAlign: "center" }}>
-          "A different language is a different vision of life."
-        </StyledText>
-        <StyledText size="sm" color={"subtext"}>
-          - FEDERICO FELLINI
-        </StyledText>
+    <ScreenContainer scrollable>
+      <Container border="none" backgroundColor="transparent">
+        <StyledText size="md" align="center">{t('quote_text')}</StyledText>
+        <StyledText size="xs" color="subtext" align="center">{t('quote_author')}</StyledText>
       </Container>
 
-      {/* 3. The Progress Section */}
       <Container>
-        <StyledText size="lg">Your Progress</StyledText>
+        <View style={styles.chartHeader}>
+          <StyledText size="lg">{t('your_progress')}</StyledText>
+          <RadioButton
+            options={[{ value: "week", label: t('1W') }, { value: "month", label: t('1M') }]}
+            value={timeRange}
+            onChange={setTimeRange}
+            size="sm"
+            variant="secondary"
+            style={styles.toggleBtn}
+          />
+        </View>
+
+
+        <View style={styles.metricToggle}>
+          <Pressable onPress={() => setMetric(metric === "practiced" ? "mastered" : "practiced")}>
+            <StyledText size="xs" color="subtext" align="center">
+              {t('showing')} <StyledText size="xs" color="accent">{metric === 'practiced' ? t('practiced_words') : t('mastered_words')}</StyledText>{t('tap_to_swap')}
+            </StyledText>
+          </Pressable>
+        </View>
+        <BarChart data={chartData} height={120} />
 
         <View style={styles.statsRow}>
           <View style={styles.statItem}>
-            <StyledText size="xl" color="accent">
-              {stats.total}
+            <StyledText size="lg" color="accent">
+              {periodPracticed}
             </StyledText>
-            <StyledText size="sm" color="subtext">
-              Total Words
+            <StyledText size="xs" color="subtext" align="center">
+              {t('practiced')}
+            </StyledText>
+            <StyledText size="xs" color="subtext" align="center">
+              {timeRange === 'week' ? t('this_week') : t('this_month')}
+            </StyledText>
+          </View>
+
+          <View style={styles.statItem}>
+            <StyledText size="lg" color="success">
+              {periodMastered}
+            </StyledText>
+            <StyledText size="xs" color="subtext" align="center">
+              {t('mastered')}
+            </StyledText>
+            <StyledText size="xs" color="subtext" align="center">
+              {timeRange === 'week' ? t('this_week') : t('this_month')}
             </StyledText>
           </View>
           <View style={styles.statItem}>
-            <StyledText size="xl" color="success">
+            <StyledText size="lg" color="primary">
               {stats.learned}
             </StyledText>
-            <StyledText size="sm" color="subtext">
-              Mastered
+            <StyledText size="xs" color="subtext" align="center">
+              {t('total')}
+            </StyledText>
+            <StyledText size="xs" color="subtext" align="center">
+              {t('mastered')}
             </StyledText>
           </View>
         </View>
 
-        <ProgressBar progress={progressPercentage} variant="success" height={12} showPercent={false} />
-        <StyledText size="sm" color="subtext" style={styles.progressText}>
-          {progressPercentage}% Mastered
-        </StyledText>
       </Container>
 
       <View style={styles.buttonContainer}>
         <Button
-          label="Start Practice"
+          label={t('start_practice')}
           variant="primary"
           size="md"
           leftIcon="play_circle"
@@ -65,7 +99,7 @@ export default function HomeScreen({ navigation }) {
         />
 
         <Button
-          label="Add New Word"
+          label={t('add_new_word')}
           variant="secondary"
           size="md"
           leftIcon="plus_circle"
@@ -77,6 +111,15 @@ export default function HomeScreen({ navigation }) {
 }
 
 const styles = StyleSheet.create({
+  chartHeader: {
+    flexDirection: 'row',
+    justifyContent: 'space-between',
+    alignItems: 'center',
+    width: "100%",
+  },
+
+  toggleBtn: { width: "30%" },
+  metricToggle: { alignItems: 'flex-end' },
   statsRow: {
     width: "100%",
     flexDirection: "row",
@@ -84,6 +127,7 @@ const styles = StyleSheet.create({
   },
   statItem: {
     alignItems: "center",
+    flex: 1,
   },
   progressText: {
     textAlign: "center",
