@@ -1,6 +1,5 @@
 import React, { useState, useEffect, useCallback, memo, useRef } from "react";
 import { View, StyleSheet, Pressable, Animated } from "react-native";
-import { updateWordProgress } from "../../db/queries";
 import { useSettings } from "../../context/settings-context";
 
 import StyledText from "../../components/ui/styled-text";
@@ -26,12 +25,10 @@ const Card = memo(({ word, side, state, onPress }) => {
 
   let bgColor = colors.surface;
   let borderColor = colors.border;
-  let elevation = "low";
 
   if (isFaded) {
     bgColor = "transparent";
     borderColor = "transparent";
-    elevation = "none";
   } else if (isSuccess) {
     bgColor = colors.successFaded;
     borderColor = colors.success;
@@ -49,16 +46,15 @@ const Card = memo(({ word, side, state, onPress }) => {
         <Container
           padding={15}
           backgroundColor={bgColor}
-          shadowLevel={elevation}
+          border={"big"}
           style={{
-            borderWidth: 2,
             borderColor: borderColor,
             opacity: isFaded ? 0.3 : 1,
             height: 70,
             justifyContent: "center",
           }}
         >
-          <StyledText size="md" style={{ textAlign: "center", fontWeight: "500" }} color={isFaded ? "subtext" : "text"}>
+          <StyledText size="md" color={isFaded ? "subtext" : "text"}>
             {side === "src" ? word.source_word : word.target_word}
           </StyledText>
         </Container>
@@ -71,6 +67,7 @@ export default function MatchPairsGame({ allWords, onMatchFound, onPhaseComplete
   const poolRef = useRef([]);
   const recycledRef = useRef([]);
   const matchedCountRef = useRef(0);
+  const placedCountRef = useRef(0);
 
   const [leftCol, setLeftCol] = useState([]);
   const [rightCol, setRightCol] = useState([]);
@@ -87,18 +84,23 @@ export default function MatchPairsGame({ allWords, onMatchFound, onPhaseComplete
     poolRef.current = shuffled.slice(6);
     recycledRef.current = [];
     matchedCountRef.current = 0;
+    placedCountRef.current = initial.length;
 
     setLeftCol(shuffle([...initial]));
     setRightCol(shuffle([...initial]));
   }, [allWords]);
 
   const handleBatchReplace = useCallback((idsToSwap) => {
+    const actuallyReplaced = [];
+
     setLeftCol((prevLeft) => {
       let newLeft = [...prevLeft];
       setRightCol((prevRight) => {
         let newRight = [...prevRight];
 
         idsToSwap.forEach((matchedId) => {
+          if (placedCountRef.current >= 20) return;
+
           let nextWord;
           if (poolRef.current.length > 0) {
             nextWord = poolRef.current.shift();
@@ -109,6 +111,9 @@ export default function MatchPairsGame({ allWords, onMatchFound, onPhaseComplete
           }
 
           if (nextWord) {
+            placedCountRef.current += 1;
+            actuallyReplaced.push(matchedId);
+
             const lIdx = newLeft.findIndex((w) => w.id === matchedId);
             if (lIdx !== -1) newLeft[lIdx] = nextWord;
 
@@ -123,7 +128,7 @@ export default function MatchPairsGame({ allWords, onMatchFound, onPhaseComplete
 
     setMatchedIds((prev) => {
       const next = new Set(prev);
-      idsToSwap.forEach((id) => next.delete(id));
+      actuallyReplaced.forEach((id) => next.delete(id));
       return next;
     });
   }, []);
@@ -215,6 +220,9 @@ export default function MatchPairsGame({ allWords, onMatchFound, onPhaseComplete
 
   return (
     <View style={styles.container}>
+      <Container items="stretch" backgroundColor="transparent">
+        <StyledText size="md">Match the words</StyledText>
+      </Container>
       <View style={styles.columnsContainer}>
         <View style={styles.column}>
           {leftCol.map((word, idx) => (
@@ -247,7 +255,7 @@ export default function MatchPairsGame({ allWords, onMatchFound, onPhaseComplete
 const shuffle = (arr) => [...arr].sort(() => Math.random() - 0.5);
 
 const styles = StyleSheet.create({
-  container: { flex: 1, justifyContent: "flex-end", paddingBottom: 100 },
+  container: { flex: 1, justifyContent: "space-between", paddingBottom: 100 },
   columnsContainer: { flexDirection: "row", justifyContent: "space-between" },
   column: { width: "48%" },
 });

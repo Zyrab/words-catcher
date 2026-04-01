@@ -5,6 +5,7 @@ import { useSettings } from "../../context/settings-context";
 import StyledText from "../../components/ui/styled-text";
 import Button from "../../components/ui/button";
 import Icon from "../../components/ui/icon";
+import Container from "../../components/ui/container";
 
 export default function TypingGame({ allWords, onCorrect, onPhaseComplete }) {
   const { colors } = useSettings();
@@ -69,12 +70,11 @@ export default function TypingGame({ allWords, onCorrect, onPhaseComplete }) {
   return (
     <View style={styles.container}>
       <View style={{ flex: 1, gap: 70 }}>
-        <StyledText size="xl">Translate</StyledText>
+        <Container items="start" padding={20} gap={50} backgroundColor="transparent">
+          <StyledText size="md">Translate</StyledText>
 
-        <StyledText size="4xl" style={styles.current_word}>
-          {currentWord.source_word}
-        </StyledText>
-
+          <StyledText size="4xl" align="center" color="accent">{currentWord.source_word}</StyledText>
+        </Container>
         <View style={[styles.inputWrapper, { borderBottomColor: inputActiveColor, borderBottomWidth: 2 }]}>
           <TextInput
             style={[styles.input, { color: colors.text }]}

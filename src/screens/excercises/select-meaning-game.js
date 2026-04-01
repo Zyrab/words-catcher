@@ -59,15 +59,11 @@ export default function SelectMeaningGame({ allWords, onCorrect, onPhaseComplete
 
   return (
     <View style={styles.container}>
-      <StyledText size="xl" style={{ marginBottom: 60, alignSelf: "flex-start", fontWeight: "bold" }}>
-        Select the correct meaning
-      </StyledText>
+      <Container items="start" padding={20} gap={50} backgroundColor="transparent">
+        <StyledText size="md">Select the correct meaning:</StyledText>
 
-      <View style={styles.wordDisplay}>
-        <StyledText size="4xl" style={{ fontWeight: "900", textAlign: "center" }}>
-          {currentWord.source_word}
-        </StyledText>
-      </View>
+        <StyledText align="center" color="accent" size="4xl">{currentWord.source_word}</StyledText>
+      </Container>
 
       <View style={styles.optionsGrid}>
         {options.map((option) => {
@@ -99,15 +95,10 @@ export default function SelectMeaningGame({ allWords, onCorrect, onPhaseComplete
               <Container
                 padding={20}
                 backgroundColor={bgColor}
-                shadowLevel={isThisSelected ? "medium" : "low"}
-                style={{
-                  borderWidth: 2,
-                  borderColor: borderColor,
-                }}
+                border={isThisSelected ? "medium" : "small"}
+                style={{ borderColor: borderColor }}
               >
-                <StyledText size="lg" color={textColor} style={{ textAlign: "center", fontWeight: "bold" }}>
-                  {option.target_word}
-                </StyledText>
+                <StyledText size="md" color={textColor}>{option.target_word}</StyledText>
               </Container>
             </Pressable>
           );
@@ -118,7 +109,6 @@ export default function SelectMeaningGame({ allWords, onCorrect, onPhaseComplete
 }
 
 const styles = StyleSheet.create({
-  container: { flex: 1, paddingVertical: 20 },
-  wordDisplay: { marginBottom: 60, alignItems: "center", justifyContent: "center" },
+  container: { flex: 1, paddingVertical: 20, gap: 60, justifyContent: "space-between", paddingBottom: 100 },
   optionsGrid: { width: "100%", gap: 15 },
 });
