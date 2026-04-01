@@ -33,13 +33,13 @@ export default function Badge({ label, variant = "surface", style }) {
           borderColor: colors.border,
           borderWidth: variant === "surface" ? 1 : 0,
           paddingHorizontal: 2.5 * vw,
-          paddingVertical: 0.8 * vh,
+          paddingVertical: 0.5 * vh,
           borderRadius: 50,
         },
         style,
       ]}
     >
-      <StyledText size="caption" color={variantColors.text} style={{ fontWeight: "600" }}>
+      <StyledText size="sm" color={variantColors.text}>
         {label}
       </StyledText>
     </View>
