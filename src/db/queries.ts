@@ -98,15 +98,43 @@ export const deleteWord = (db: SQLite.SQLiteDatabase, id: number) => {
  * Retrieves quick aggregate stats for the dashboard.
  */
 export const getDashboardStats = (db: SQLite.SQLiteDatabase) => {
-  const total = db.getFirstSync<{count: number}>('SELECT COUNT(id) as count FROM words') || { count: 0 };
-  const learning = db.getFirstSync<{count: number}>('SELECT COUNT(id) as count FROM words WHERE status = "active"') || { count: 0 };
-  const learned = db.getFirstSync<{count: number}>('SELECT COUNT(id) as count FROM words WHERE status = "mastered"') || { count: 0 };
-  
+  const total = db.getFirstSync<{ count: number }>('SELECT COUNT(id) as count FROM words') || { count: 0 };
+  const learning = db.getFirstSync<{ count: number }>('SELECT COUNT(id) as count FROM words WHERE status = "active"') || { count: 0 };
+  const learned = db.getFirstSync<{ count: number }>('SELECT COUNT(id) as count FROM words WHERE status = "mastered"') || { count: 0 };
+
   return {
     total: total.count,
     learning: learning.count,
     learned: learned.count
   };
+};
+/**
+ * Logs daily activity. 
+ * Call this when a user reviews a word.
+ * isMastered should be 1 if the word reached 100 progress, otherwise 0.
+ */
+export const logDailyActivity = (db: SQLite.SQLiteDatabase, isPracticed: number = 0, isMastered: number = 0) => {
+  return db.withTransactionSync(() => {
+    // Uses standard YYYY-MM-DD format based on local time
+    const today = new Date().toISOString().split('T')[0];
+
+    db.runSync(`
+      INSERT INTO daily_stats (date, words_practiced, words_mastered)
+      VALUES (?, ?, ?)
+      ON CONFLICT(date) DO UPDATE SET 
+        words_practiced = words_practiced + 1,
+        words_mastered = words_mastered + excluded.words_mastered;
+    `, today, isPracticed, isMastered);
+  });
+};
+/**
+ * Gets stats for the last X days for a bar chart.
+ */
+export const getChartData = (db: SQLite.SQLiteDatabase, days = 7) => {
+  return db.getAllSync<{ date: string, words_practiced: number, words_mastered: number }>(
+    'SELECT * FROM daily_stats ORDER BY date DESC LIMIT ?',
+    days
+  );
 };
 
 /**
@@ -135,7 +163,7 @@ export const setSetting = (db: SQLite.SQLiteDatabase, key: string, value: string
  * Retrieve all settings as a key-value object.
  */
 export const getSettings = (db: SQLite.SQLiteDatabase): Record<string, string> => {
-  const settingsRows = db.getAllSync<{key: string, value: string}>('SELECT * FROM settings');
+  const settingsRows = db.getAllSync<{ key: string, value: string }>('SELECT * FROM settings');
   const result: Record<string, string> = {};
   for (const row of settingsRows) {
     result[row.key] = row.value;
