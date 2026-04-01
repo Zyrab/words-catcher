@@ -6,43 +6,54 @@ import StyledText from "./styled-text";
 import Container from "./container";
 import Icon from "./icon";
 
-export default function RadioButton({ options, value, onChange, variant = "surface", style }) {
+export default function RadioButton({ options, value, onChange, size = "md", variant = "surface", style }) {
   const { colors } = useSettings();
   const { vw, vh } = useDimensions();
 
   const variants = {
-    primary: { color: colors.primary, backgroundColor: colors.surface, shadowLevel: "medium" },
-    secondary: { color: colors.secondary, backgroundColor: colors.background, shadowLevel: "none" },
-    outline: { color: colors.outline, backgroundColor: colors.outlineFaded, shadowLevel: "low" },
-    surface: { color: colors.surface, backgroundColor: colors.surfaceFaded, shadowLevel: "low" },
+    primary: { color: colors.primary, backgroundColor: colors.surface, selectedColor: colors.accentFaded, border: "medium" },
+    secondary: { color: colors.secondary, backgroundColor: "transparent", selectedColor: colors.background, border: "small" },
+    outline: { color: colors.outline, backgroundColor: colors.outlineFaded, selectedColor: colors.accentFaded, border: "small" },
+    surface: { color: colors.surface, backgroundColor: colors.surfaceFaded, selectedColor: colors.accentFaded, border: "small" },
+  };
+
+  const sizes = {
+    sm: { containerPadding: 0.4 * vw, paddingVertical: 0.6 * vh, paddingHorizontal: 1.5 * vw, fontSize: "sm", iconSize: 4 },
+    md: { containerPadding: 0.6 * vw, paddingVertical: 0.8 * vh, paddingHorizontal: 1.5 * vw, fontSize: "md", iconSize: 5 },
+    lg: { containerPadding: 1 * vw, paddingVertical: 1 * vh, paddingHorizontal: 1.5 * vw, fontSize: "lg", iconSize: 6 },
   };
 
   return (
     <Container
       radius={14}
-      padding={1 * vw}
+      padding={sizes[size].containerPadding}
       gap={0}
-      shadowLevel={variants[variant].shadowLevel}
+      border={variants[variant].border}
       backgroundColor={variants[variant].backgroundColor}
       style={[styles.container, style]}
     >
-      {options.map((option) => {
-        const { icon, label, color = "text" } = option;
-        const isSelected = value === (label || option);
+      {options.map((option, index) => {
+        const isObject = typeof option === "object" && option !== null;
+        const optionValue = isObject ? (option.value ?? option.label ?? index) : option;
+        const optionLabel = isObject ? (option.label ?? option.value ?? optionValue) : option;
+        const { icon, color = "text" } = isObject ? option : {};
+
+        const isSelected = value === optionValue;
+
         return (
-          <Pressable key={label || option} style={styles.buttonWrapper} onPress={() => onChange(label || option)}>
+          <Pressable key={optionValue} style={styles.buttonWrapper} onPress={() => onChange(optionValue)}>
             <View
               style={[
                 {
-                  backgroundColor: isSelected ? colors.accentFaded : "transparent",
-                  paddingVertical: 1.2 * vh,
-                  paddingHorizontal: 1.5 * vw,
+                  backgroundColor: isSelected ? variants[variant].selectedColor : "transparent",
+                  paddingVertical: sizes[size].paddingVertical,
+                  paddingHorizontal: sizes[size].paddingHorizontal,
                 },
                 styles.buttonInner,
               ]}
             >
-              {icon && <Icon name={icon} size={5} color={colors[color]} />}
-              <StyledText size="md">{label || option}</StyledText>
+              {icon && <Icon name={icon} size={sizes[size].iconSize} color={colors[color]} />}
+              <StyledText size={sizes[size].fontSize}>{optionLabel}</StyledText>
             </View>
           </Pressable>
         );
