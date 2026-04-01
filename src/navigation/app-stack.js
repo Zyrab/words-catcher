@@ -5,14 +5,17 @@ import MainTabs from "./main-tabs";
 import AddWordScreen from "../screens/add-word-screen";
 import PracticeSession from "../screens/excercises/practice-session";
 import { useSettings } from "../context/settings-context";
+import { StatusBar } from "expo-status-bar";
+
 import AppHeader from "../components/layout/app-header";
 
 const Stack = createNativeStackNavigator();
 
 export default function AppStack({ isReturningUser }) {
-  const { colors } = useSettings();
+  const { colors, isDark } = useSettings();
   return (
     <NavigationContainer>
+      <StatusBar style={isDark ? "light" : "dark"} />
       <Stack.Navigator
         initialRouteName={isReturningUser ? "Main" : "Onboarding"}
         screenOptions={{ headerShown: false, contentStyle: { backgroundColor: colors.background } }}
