@@ -3,6 +3,7 @@ import { ActivityIndicator, View, StyleSheet } from "react-native";
 import { SafeAreaProvider } from "react-native-safe-area-context";
 import { SQLiteProvider } from "expo-sqlite";
 import { SettingsProvider } from "./src/context/settings-context";
+import "./src/i18n";
 
 // We only need these logic functions now
 import { getSettings } from "./src/db/queries";
